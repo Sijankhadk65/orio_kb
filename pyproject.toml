@@ -1,0 +1,12 @@
+[project]
+name = "orio-knowledgebase"
+version = "0.1.0"
+description = "Local RAG knowledge base for Orio"
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb>=1.5.9",
+    "onnxruntime>=1.18.0",
+    "pypdf>=6.12.2",
+    "rich>=15.0.0",
+    "textual>=8.2.7",
+]

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 z" fill="#333"/>
+    </marker>
+    <style>
+      .box   { fill:#ffffff; stroke:#555; stroke-width:1.5; rx:6; }
+      .pwr   { stroke:#333; stroke-width:2; fill:none; marker-end:url(#arrow); }
+      .pwrhi { stroke:#c0392b; stroke-width:3; fill:none; marker-end:url(#arrow); }
+      .sig   { stroke:#777; stroke-width:1.4; fill:none; stroke-dasharray:5 4; }
+      .t     { font-size:12px; fill:#1a1a1a; }
+      .tb    { font-size:12.5px; fill:#1a1a1a; font-weight:bold; }
+      .ts    { font-size:10.5px; fill:#555; }
+      .hdr   { font-size:12.5px; font-weight:bold; }
+      .lbl   { font-size:10px; fill:#444; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="600" y="30" text-anchor="middle" font-size="21" font-weight="bold" fill="#111">Orio — Power Architecture</text>
+  <text x="600" y="50" text-anchor="middle" class="ts">One 10S pack → BMS → fuse → isolated motor rail (raw 36 V) + regulated logic / servo rails</text>
+
+  <!-- Source chain -->
+  <rect class="box" x="470" y="68" width="260" height="60" rx="6"/>
+  <text x="600" y="91" text-anchor="middle" class="tb">BATTERY — 10S4P Li-ion 21700</text>
+  <text x="600" y="110" text-anchor="middle" class="t">36 V nom · 42 V full · ~16 Ah / 575 Wh</text>
+
+  <rect class="box" x="470" y="158" width="260" height="54" rx="6" fill="#f4f6f8"/>
+  <text x="600" y="180" text-anchor="middle" class="tb">10S SMART BMS · 80 A continuous</text>
+  <text x="600" y="199" text-anchor="middle" class="ts">charge + discharge protection · balancing · BT SoC</text>
+
+  <rect class="box" x="505" y="242" width="190" height="38" rx="6" fill="#f4f6f8"/>
+  <text x="600" y="266" text-anchor="middle" class="tb">MAIN FUSE 80–100 A</text>
+
+  <line class="pwr" x1="600" y1="128" x2="600" y2="156"/>
+  <line class="pwr" x1="600" y1="212" x2="600" y2="240"/>
+  <line class="pwr" x1="600" y1="280" x2="600" y2="309"/>
+
+  <!-- 36 V bus -->
+  <line x1="200" y1="312" x2="1000" y2="312" stroke="#444" stroke-width="5"/>
+  <text x="205" y="305" class="lbl">36 V pack bus — XT90 / AS150 · 10 AWG</text>
+
+  <!-- Domain panels -->
+  <rect x="110" y="330" width="380" height="320" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="125" y="350" class="hdr" fill="#c0392b">MOTOR RAIL — raw 36 V, direct</text>
+  <text x="125" y="366" class="ts" fill="#c0392b">high current / electrically noisy · peak ~60 A</text>
+
+  <rect x="520" y="330" width="560" height="320" rx="8" fill="#eaf2fb" stroke="#2471a3" stroke-width="1.5"/>
+  <text x="535" y="350" class="hdr" fill="#1f5c8a">REGULATED LOGIC / AUX</text>
+  <text x="535" y="366" class="ts" fill="#1f5c8a">DC-DC bucks off the 36 V pack</text>
+
+  <!-- Bus drops -->
+  <line class="pwrhi" x1="215" y1="312" x2="215" y2="392"/>
+  <line class="pwrhi" x1="395" y1="312" x2="395" y2="392"/>
+  <line class="pwr"   x1="620" y1="312" x2="620" y2="392"/>
+  <line class="pwr"   x1="790" y1="312" x2="790" y2="392"/>
+  <line class="pwr"   x1="965" y1="312" x2="965" y2="392"/>
+
+  <!-- Motor converters -->
+  <rect class="box" x="140" y="394" width="150" height="52" rx="6"/>
+  <text x="215" y="416" text-anchor="middle" class="tb">FSESC #1</text>
+  <text x="215" y="434" text-anchor="middle" class="ts">master (4.20 50A)</text>
+
+  <rect class="box" x="320" y="394" width="150" height="52" rx="6"/>
+  <text x="395" y="416" text-anchor="middle" class="tb">FSESC #2</text>
+  <text x="395" y="434" text-anchor="middle" class="ts">slave (4.20 50A)</text>
+
+  <!-- CAN link between FSESCs -->
+  <line class="sig" x1="290" y1="420" x2="320" y2="420"/>
+  <text x="305" y="412" text-anchor="middle" class="lbl">CAN</text>
+
+  <!-- Motors -->
+  <rect class="box" x="140" y="556" width="150" height="52" rx="6" fill="#fbeae8"/>
+  <text x="215" y="578" text-anchor="middle" class="tb">Left hub motor</text>
+  <text x="215" y="596" text-anchor="middle" class="ts">36 V · sensored FOC</text>
+
+  <rect class="box" x="320" y="556" width="150" height="52" rx="6" fill="#fbeae8"/>
+  <text x="395" y="578" text-anchor="middle" class="tb">Right hub motor</text>
+  <text x="395" y="596" text-anchor="middle" class="ts">36 V · sensored FOC</text>
+
+  <line class="pwrhi" x1="215" y1="446" x2="215" y2="554"/>
+  <line class="pwrhi" x1="395" y1="446" x2="395" y2="554"/>
+  <text x="225" y="505" class="lbl">3-phase</text>
+  <text x="405" y="505" class="lbl">3-phase</text>
+
+  <!-- Regulated converters -->
+  <rect class="box" x="545" y="394" width="150" height="52" rx="6" fill="#eef4fb"/>
+  <text x="620" y="416" text-anchor="middle" class="tb">BUCK 1</text>
+  <text x="620" y="434" text-anchor="middle" class="ts">36 → 19 V / 2.5 A</text>
+
+  <rect class="box" x="715" y="394" width="150" height="52" rx="6" fill="#eef4fb"/>
+  <text x="790" y="416" text-anchor="middle" class="tb">BUCK 2</text>
+  <text x="790" y="434" text-anchor="middle" class="ts">36 → 5 V / 4 A</text>
+
+  <rect class="box" x="885" y="394" width="170" height="52" rx="6" fill="#eef4fb"/>
+  <text x="970" y="416" text-anchor="middle" class="tb">BUCK 3</text>
+  <text x="970" y="434" text-anchor="middle" class="ts">36 → 7.4 V / 10 A</text>
+
+  <!-- Regulated loads -->
+  <rect class="box" x="545" y="506" width="150" height="56" rx="6"/>
+  <text x="620" y="529" text-anchor="middle" class="tb">Jetson Orin Nano</text>
+  <text x="620" y="547" text-anchor="middle" class="ts">DC barrel jack 19 V · 7–25 W</text>
+
+  <rect class="box" x="700" y="506" width="180" height="132" rx="6"/>
+  <text x="790" y="526" text-anchor="middle" class="tb">5 V logic rail</text>
+  <text x="713" y="548" class="t">• Touchscreen RC070N (3 A)</text>
+  <text x="713" y="568" class="t">• STM32 Nucleo</text>
+  <text x="713" y="588" class="t">• Stereo cam (IMX219)</text>
+  <text x="713" y="608" class="t">• I2S mic (SPH0645)</text>
+
+  <rect class="box" x="895" y="506" width="160" height="56" rx="6"/>
+  <text x="975" y="529" text-anchor="middle" class="tb">3× servos · 7.4 V</text>
+  <text x="975" y="547" text-anchor="middle" class="ts">2 arm + 1 neck</text>
+
+  <line class="pwr" x1="620" y1="446" x2="620" y2="504"/>
+  <line class="pwr" x1="790" y1="446" x2="790" y2="504"/>
+  <line class="pwr" x1="970" y1="446" x2="975" y2="504"/>
+
+  <!-- STM32 <-> master FSESC UART (signal, cross-domain) -->
+  <path class="sig" d="M700,560 C420,560 360,500 290,432"/>
+  <text x="470" y="556" class="lbl">UART: STM32 ⇄ master FSESC</text>
+
+  <!-- Footer / legend -->
+  <text x="110" y="682" class="t">⏚  Common ground — FSESC GND ↔ STM32 GND ↔ logic GND (single pack = one reference)</text>
+  <line class="pwr" x1="112" y1="700" x2="150" y2="700"/>
+  <text x="158" y="704" class="ts">power</text>
+  <line class="sig" x1="220" y1="700" x2="258" y2="700"/>
+  <text x="266" y="704" class="ts">signal (UART / CAN)</text>
+  <line class="pwrhi" x1="420" y1="700" x2="458" y2="700"/>
+  <text x="466" y="704" class="ts">high-current motor rail</text>
+  <text x="110" y="730" class="lbl">Source: orio_power_architecture.md (locked spec). FSESC 4.12 manual = electrical proxy for the ordered 4.20.</text>
+</svg>

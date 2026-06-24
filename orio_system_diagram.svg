@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 790" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="aK" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 z" fill="#333"/></marker>
+    <marker id="aR" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 z" fill="#c0392b"/></marker>
+    <marker id="aB" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 z" fill="#1f5c8a"/></marker>
+    <style>
+      .box  { fill:#ffffff; stroke:#555; stroke-width:1.5; }
+      .pwr  { stroke:#333; stroke-width:2; fill:none; marker-end:url(#aK); }
+      .pwrhi{ stroke:#c0392b; stroke-width:3; fill:none; marker-end:url(#aR); }
+      .sig  { stroke:#1f5c8a; stroke-width:1.6; fill:none; stroke-dasharray:6 4; marker-end:url(#aB); }
+      .t    { font-size:12px; fill:#1a1a1a; }
+      .tb   { font-size:12.5px; fill:#1a1a1a; font-weight:bold; }
+      .ts   { font-size:10.5px; fill:#555; }
+      .hdr  { font-size:12.5px; font-weight:bold; }
+      .lbl  { font-size:10px; fill:#1f5c8a; }
+      .lblk { font-size:10px; fill:#444; }
+    </style>
+  </defs>
+
+  <text x="650" y="26" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">Orio — High-Level System / Circuit Diagram</text>
+  <text x="650" y="44" text-anchor="middle" class="ts">Solid = power · Red = high-current motor rail · Dashed blue = data / signal</text>
+
+  <!-- Motor domain panel -->
+  <rect x="60" y="250" width="322" height="430" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.4"/>
+  <text x="64" y="248" class="hdr" fill="#c0392b">MOTOR RAIL — raw 36 V, isolated</text>
+
+  <!-- Power source chain -->
+  <rect class="box" x="545" y="56" width="210" height="46" rx="6"/>
+  <text x="650" y="78" text-anchor="middle" class="tb">BATTERY 10S4P 21700</text>
+  <text x="650" y="95" text-anchor="middle" class="ts">36 V nom · 42 V full · 16 Ah / 576 Wh</text>
+
+  <rect class="box" x="545" y="118" width="210" height="42" rx="6" fill="#f4f6f8"/>
+  <text x="650" y="138" text-anchor="middle" class="tb">10S SMART BMS · 80 A</text>
+  <text x="650" y="153" text-anchor="middle" class="ts">chg+dischg protect · balance · BT SoC</text>
+
+  <rect class="box" x="580" y="176" width="140" height="32" rx="6" fill="#f4f6f8"/>
+  <text x="650" y="197" text-anchor="middle" class="tb">FUSE 80–100 A</text>
+
+  <line class="pwr" x1="650" y1="102" x2="650" y2="116"/>
+  <line class="pwr" x1="650" y1="160" x2="650" y2="174"/>
+  <line class="pwr" x1="650" y1="208" x2="650" y2="234"/>
+
+  <!-- 36 V bus -->
+  <line x1="60" y1="236" x2="1240" y2="236" stroke="#444" stroke-width="5"/>
+  <text x="64" y="229" class="lblk">36 V pack bus — XT90 / AS150 · 10 AWG · common ground</text>
+
+  <!-- Converters -->
+  <rect class="box" x="90"  y="256" width="120" height="52" rx="6"/>
+  <text x="150" y="278" text-anchor="middle" class="tb">FSESC #1</text>
+  <text x="150" y="296" text-anchor="middle" class="ts">master (4.20)</text>
+  <rect class="box" x="230" y="256" width="120" height="52" rx="6"/>
+  <text x="290" y="278" text-anchor="middle" class="tb">FSESC #2</text>
+  <text x="290" y="296" text-anchor="middle" class="ts">slave (4.20)</text>
+
+  <rect class="box" x="410" y="256" width="150" height="52" rx="6" fill="#eef4fb"/>
+  <text x="485" y="278" text-anchor="middle" class="tb">BUCK 1</text>
+  <text x="485" y="296" text-anchor="middle" class="ts">36 → 19 V / 2.5 A</text>
+  <rect class="box" x="600" y="256" width="150" height="52" rx="6" fill="#eef4fb"/>
+  <text x="675" y="278" text-anchor="middle" class="tb">BUCK 2</text>
+  <text x="675" y="296" text-anchor="middle" class="ts">36 → 5 V / 4 A</text>
+  <rect class="box" x="1060" y="256" width="150" height="52" rx="6" fill="#eef4fb"/>
+  <text x="1135" y="278" text-anchor="middle" class="tb">BUCK 3</text>
+  <text x="1135" y="296" text-anchor="middle" class="ts">36 → 7.4 V / 10 A</text>
+
+  <!-- bus drops -->
+  <line class="pwrhi" x1="150"  y1="236" x2="150"  y2="256"/>
+  <line class="pwrhi" x1="290"  y1="236" x2="290"  y2="256"/>
+  <line class="pwr"   x1="485"  y1="236" x2="485"  y2="256"/>
+  <line class="pwr"   x1="675"  y1="236" x2="675"  y2="256"/>
+  <line class="pwr"   x1="1135" y1="236" x2="1135" y2="256"/>
+
+  <!-- CAN between FSESCs -->
+  <line class="sig" x1="210" y1="282" x2="228" y2="282"/>
+  <text x="219" y="252" text-anchor="middle" class="lbl">CAN</text>
+
+  <!-- Hub motors -->
+  <rect class="box" x="90"  y="600" width="120" height="52" rx="6" fill="#fbeae8"/>
+  <text x="150" y="622" text-anchor="middle" class="tb">Left hub motor</text>
+  <text x="150" y="640" text-anchor="middle" class="ts">36 V · sensored FOC</text>
+  <rect class="box" x="230" y="600" width="120" height="52" rx="6" fill="#fbeae8"/>
+  <text x="290" y="622" text-anchor="middle" class="tb">Right hub motor</text>
+  <text x="290" y="640" text-anchor="middle" class="ts">36 V · sensored FOC</text>
+
+  <line class="pwrhi" x1="140" y1="308" x2="140" y2="600"/>
+  <line class="pwrhi" x1="280" y1="308" x2="280" y2="600"/>
+  <text x="118" y="460" class="lblk">3-phase</text>
+  <text x="258" y="460" class="lblk">3-phase</text>
+  <!-- Hall feedback -->
+  <line class="sig" x1="185" y1="600" x2="185" y2="310"/>
+  <line class="sig" x1="325" y1="600" x2="325" y2="310"/>
+  <text x="190" y="560" class="lbl">Hall</text>
+  <text x="330" y="560" class="lbl">Hall</text>
+
+  <!-- JETSON -->
+  <rect class="box" x="410" y="350" width="180" height="120" rx="6" fill="#eaf2fb" stroke="#2471a3" stroke-width="1.6"/>
+  <text x="500" y="372" text-anchor="middle" class="tb">JETSON ORIN NANO</text>
+  <text x="500" y="390" text-anchor="middle" class="ts">brain — perception / planning</text>
+  <text x="500" y="406" text-anchor="middle" class="ts">Linux + ROS · LLM layer</text>
+  <text x="500" y="426" text-anchor="middle" class="ts">19 V barrel jack · 7–25 W</text>
+  <text x="500" y="446" text-anchor="middle" class="ts">CSI · I2C · I2S · UART · USB · DP</text>
+
+  <line class="pwr" x1="485" y1="308" x2="485" y2="350"/>
+  <text x="492" y="334" class="lblk">19 V</text>
+
+  <!-- STM32 -->
+  <rect class="box" x="420" y="530" width="150" height="86" rx="6" fill="#eaf2fb" stroke="#2471a3" stroke-width="1.6"/>
+  <text x="495" y="552" text-anchor="middle" class="tb">STM32 (Nucleo)</text>
+  <text x="495" y="570" text-anchor="middle" class="ts">real-time control</text>
+  <text x="495" y="586" text-anchor="middle" class="ts">+ safety / e-stop</text>
+  <text x="495" y="604" text-anchor="middle" class="ts">5 V · 3.3 V logic</text>
+
+  <!-- Jetson <-> STM32 UART -->
+  <line class="sig" x1="498" y1="470" x2="498" y2="530"/>
+  <text x="506" y="504" class="lbl">UART</text>
+  <text x="506" y="518" class="lbl">cmd/telem</text>
+
+  <!-- STM32 -> master FSESC UART -->
+  <path class="sig" d="M420,560 C300,560 220,430 195,312"/>
+  <text x="225" y="520" class="lbl">UART → master FSESC</text>
+
+  <!-- Peripheral column (5V) -->
+  <rect class="box" x="760" y="348" width="180" height="54" rx="6"/>
+  <text x="850" y="370" text-anchor="middle" class="tb">Touchscreen RC070N</text>
+  <text x="850" y="388" text-anchor="middle" class="ts">7" · 5 V/3 A · built-in speakers</text>
+
+  <rect class="box" x="760" y="420" width="180" height="54" rx="6"/>
+  <text x="850" y="442" text-anchor="middle" class="tb">Stereo camera IMX219-83</text>
+  <text x="850" y="460" text-anchor="middle" class="ts">2× CSI + ICM20948 IMU</text>
+
+  <rect class="box" x="760" y="492" width="180" height="54" rx="6"/>
+  <text x="850" y="514" text-anchor="middle" class="tb">I2S mic (SPH0645)</text>
+  <text x="850" y="532" text-anchor="middle" class="ts">audio in → LLM layer</text>
+
+  <!-- 5V rail from Buck2 -->
+  <path class="pwr" d="M675,308 L675,322 L700,322 L700,560 L572,560"/>
+  <line class="pwr" x1="700" y1="380" x2="760" y2="380"/>
+  <line class="pwr" x1="700" y1="448" x2="760" y2="448"/>
+  <line class="pwr" x1="700" y1="520" x2="760" y2="520"/>
+  <text x="705" y="340" class="lblk">5 V logic rail</text>
+
+  <!-- Jetson <-> peripherals data -->
+  <line class="sig" x1="590" y1="366" x2="760" y2="362"/>
+  <text x="612" y="357" class="lbl">HDMI + USB-touch</text>
+  <line class="sig" x1="590" y1="436" x2="760" y2="436"/>
+  <text x="612" y="427" class="lbl">2× CSI-2 + I2C</text>
+  <path class="sig" d="M590,452 C660,452 690,518 760,518"/>
+  <text x="620" y="497" class="lbl">I2S</text>
+
+  <!-- Servos -->
+  <rect class="box" x="1055" y="360" width="160" height="72" rx="6"/>
+  <text x="1135" y="384" text-anchor="middle" class="tb">3× PTZ servos</text>
+  <text x="1135" y="402" text-anchor="middle" class="ts">2 arm + 1 neck</text>
+  <text x="1135" y="420" text-anchor="middle" class="ts">7.4 V</text>
+  <line class="pwr" x1="1135" y1="308" x2="1135" y2="360"/>
+  <text x="1142" y="338" class="lblk">7.4 V</text>
+
+  <!-- STM32 -> servos PWM -->
+  <path class="sig" d="M560,616 L560,680 L1135,680 L1135,432"/>
+  <text x="820" y="672" class="lbl">PWM ×3 (arm + neck)</text>
+
+  <!-- Legend -->
+  <line class="pwr" x1="70" y1="730" x2="108" y2="730"/>
+  <text x="116" y="734" class="ts">power</text>
+  <line class="pwrhi" x1="190" y1="730" x2="228" y2="730"/>
+  <text x="236" y="734" class="ts">high-current motor rail (3-phase)</text>
+  <line class="sig" x1="470" y1="730" x2="508" y2="730"/>
+  <text x="516" y="734" class="ts">data / signal (UART · CAN · CSI · I2C · I2S · PWM · USB · HDMI)</text>
+  <text x="70" y="758" class="lblk">High-level schematic. Sources: orio_power_architecture.md · orio_jetson_stm32_protocol.md · hubmotor_control_reference.pdf · imx219_83_stereo_camera.pdf. FSESC 4.12 manual = proxy for ordered 4.20.</text>
+</svg>
