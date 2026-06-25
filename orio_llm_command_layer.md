@@ -1,5 +1,10 @@
 # Orio — LLM command layer (local on-Jetson) over the STM32 controller
 
+> ✅ **First build done (2026-06-25):** the voice → LLM → speech loop described
+> here is running on the Jetson (Ollama + faster-whisper + Piper). Tool calls
+> not wired yet. Concrete stack, module layout, and run steps:
+> [[orio_jetson_operator_layer_build]].
+
 Orio's high-level operator interface is a **local LLM running on the Jetson,
 using tool calling**, fronted by a **voice pipeline** (people talk to the robot
 via the mic). The LLM turns spoken natural-language requests into high-level
