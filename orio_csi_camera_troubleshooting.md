@@ -233,3 +233,53 @@ If the cross-swap confirms a dead CAM0, that is an RMA. The stereo pair cannot
 be remapped onto a single port — each sensor needs its own CSI lane group and
 its own i2c mux channel. Running one camera meanwhile is fine; it just comes up
 as `/dev/video0` with no depth.
+
+## After any recabling: re-measure which sensor is the LEFT eye
+
+Swapping which ribbon goes into which CSI port silently changes the eye/sensor
+mapping, and stereo depth depends on it. Get it backwards and every disparity
+comes out negative; `DepthEstimator.depth()` drops negative disparities as
+unknown, so **the depth map goes blank rather than raising an error** — the
+failure looks like "stereo just doesn't see anything", not like a config bug.
+
+Measure it, don't reason about it:
+
+```bash
+cd ~/Development/orio_dev/orio-jetson
+uv run python tools/check_stereo_eyes.py
+```
+
+It ORB-matches frames from sensor 0 against sensor 1 and reports
+`dx = x(sensor0) - x(sensor1)`. A feature sits further **right** in the **left**
+camera's image (disparity = x_left - x_right > 0), so:
+
+- `dx > 0` -> **sensor 0 is the LEFT eye**
+- `dx < 0` -> **sensor 1 is the LEFT eye**
+
+Then set `ORIO_STEREO_LEFT_SENSOR_ID` / `ORIO_STEREO_RIGHT_SENSOR_ID` to match.
+
+### History of this board
+
+- **Until 2026-09-05** the ribbons were crossed: sensor **1** was the left eye,
+  so config carried `LEFT=1, RIGHT=0` to compensate.
+- **2026-09-05** the cables were swapped at the Jetson end. Measured
+  `dx = +86 px` at 640x360 over 5 frame pairs (424 ORB inliers), so **sensor 0
+  is now the left eye** and config was flipped to the natural `LEFT=0, RIGHT=1`.
+
+The vertical offset is an independent, physical property of the module pair and
+survives recabling: the physically-left camera's features sit ~31 px **higher**
+at 360 px tall (`y_left - y_right ~= -31`, measured -31.6 after the swap vs.
+-31 before). `STEREO_FALLBACK_VSHIFT_FRAC` (31/360 = 0.0861) therefore needs no
+change. Its *per-sensor* sign does flip, though — `y(sensor0) - y(sensor1)` went
+from +31 to -31.6 — which is a useful independent confirmation that the two
+sensor IDs really did trade physical modules.
+
+### If the check reports "too few matches"
+
+Not a code fault: the cameras are looking at something untextured or too dark
+(a blank wall, or a close-up of fabric at mean brightness ~39/255 gives ORB
+nothing to match). Point the robot at a lit, textured scene and re-run. The tool
+refuses to report a direction rather than guessing from a handful of matches.
+
+The IMU on the same board connects separately — see
+[[orio_stereo_camera_imu]].
