@@ -43,8 +43,21 @@ Both run **3.3 V logic** → wire directly, common ground, no level shifter.
 | Link | Wires | Notes |
 |---|---|---|
 | **UART** (chosen to start) | Jetson TX→STM32 RX, Jetson RX→STM32 TX, GND | Jetson exposes UART on the 40-pin header (`/dev/ttyTHS*`). On STM32 use a **spare USART** (e.g. USART3 = PC10 TX / PC11 RX on NUCLEO-F103RB, UM1724 §7.10) so USART2 stays free for ST-LINK debug. |
-| USB CDC | one USB cable | STM32 enumerates as `/dev/ttyACM0`; more bandwidth, more firmware. |
+| **USB / ST-LINK VCP** (wired today) | one USB cable per board | Board enumerates as `/dev/ttyACM*`; more bandwidth, no extra firmware. **Numbering is unstable — never open it by number**, see [[orio_stm32_port_identification]]. |
 | CAN | CANH/CANL | Best if Jetson joins the FSESC CAN bus (see [[orio_fsesc_wiring]]); more robust, more setup. |
+
+### Two STM32 boards, not one (2026-09-08)
+
+Orio now runs **two** STM32 Nucleos on the Jetson's USB bus, split by role:
+
+- **drive train** — wheels / FSESCs, at `/dev/orio_drive`
+- **motion** — neck and arm servos, at `/dev/orio_motion`
+
+Those names come from a udev rule keyed on each board's ST-LINK serial number;
+the raw `/dev/ttyACM0`/`ttyACM1` assignment swaps between boots. The Jetson app
+opens one framed-protocol connection per board and must confirm each board's
+role with a `WHOAMI` handshake before arming it — full details and the failure
+mode this prevents are in [[orio_stm32_port_identification]].
 
 ## Message protocol — framed binary (never raw text)
 
@@ -64,6 +77,8 @@ Minimal Orio message set:
 | `CMD_STOP` | — | Immediate halt |
 | `HEARTBEAT` | `uint32 seq` | Liveness ping (see safety) |
 | `TELEMETRY` | encoder ticks, arm pos, battery, status | STM32 → Jetson feedback |
+| `CMD_WHOAMI` | — | Jetson asks "which board are you?" on connect |
+| `IDENTITY` | `uint8 role` (`ROLE_DRIVE`/`ROLE_MOTION`), `fw_version` | Reply to `CMD_WHOAMI`; **must** match the expected role before the Jetson arms that board ([[orio_stm32_port_identification]]) |
 
 ## STM32 firmware = PLC scan loop + real-time control
 
